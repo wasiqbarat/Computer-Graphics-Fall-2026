@@ -21,22 +21,22 @@ Plot origin is at ground center. +Y is up, +Z faces the street. The SDK reports 
 | Fan shop | Plot (59, 25) | 24 × 16. Public +Z approach |
 | Football monument | Plot (15, 40) | 5 × 5 reservation beside the gate approach |
 
-The 76 × 44 m pitch proposed in the plan crosses the chosen inner ellipse at its corners. The 70 × 36 m pitch fits the goal and sideline reservations above. Actual goals, nets, technical areas, tunnel finishing, and door colliders must be checked when Mahan integrates his geometry. The eastern 4 m spine joins the entrance plaza and all public approaches. The shell portal and clear bowl opening are available for the player route.
+The 76 × 44 m pitch proposed in the plan crosses the chosen inner ellipse at its corners. The 70 × 36 m pitch fits the goal and sideline reservations above. The eastern 4 m spine joins the entrance plaza and all public approaches. The shell portal and clear bowl opening are available for the player route.
 
-## Seat placement and ownership
+## Seat placement and module budget
 
 Four aisle cuts and the player tunnel define the usable ellipse spans for both the concrete treads and the **3,116** shared seat placements. Seat counts come from the measured arc length of each span at 0.55 m nominal spacing. Each record carries a deterministic ID, stadium-local seat-surface center, inward yaw, zero-based tier/row/sector, and occupancy eligibility. Rendering retains the Stadium, Section, Row, and Seat transforms. Spectator rendering can reuse these placements and must cap occupancy using the separate 10,000-vertex allocation.
 
-| Owner | Module | Working cap | Stage vertices |
+| Maintainer | Module | Working cap | Stage vertices |
 | --- | --- | ---: | ---: |
-| Amirabbas | Shell and façade | 14,000 | 13,752 |
-| Amirabbas | Roof, supports, interior banners and their lights | 7,000 | 6,690 |
-| Amirabbas | Seating, stairs and railings | 50,960 | 50,374 |
-| Amirabbas | Grounds and monument | 8,000 | 7,836 |
-| Mahan | Pitch, goals and equipment, including scoreboard | 6,000 | 3,796 |
-| Mahan | Spectators and flags | 10,000 | Pending |
-| Mahan | Player facilities and tunnel | 8,000 | Placeholder |
-| Mahan | Ticket office and fan shop | 7,000 | Placeholder |
+| Wasiq Barat | Shell and façade | 14,000 | 13,752 |
+| Wasiq Barat | Roof, supports, interior banners and their lights | 7,000 | 6,690 |
+| Wasiq Barat | Seating, stairs and railings | 50,960 | 50,374 |
+| Wasiq Barat | Grounds and monument | 8,000 | 7,836 |
+| Wasiq Barat | Pitch, goals and equipment, including scoreboard | 6,000 | 3,796 |
+| Wasiq Barat | Spectators and flags | 10,000 | Pending |
+| Wasiq Barat | Player facilities and tunnel | 8,000 | Exterior complete |
+| Wasiq Barat | Ticket office and fan shop | 7,000 | Exterior complete |
 
 The seating revision baseline was **89,414** checker-counted vertices and 379 of 400 colliders. The compact seat submits eight vertices per instance, which CityLab counts as 14 after triangulating the strip. The optional beveled mesh and white-band color pattern are configured in Seating.h. Detailed seats are capped by the remaining bowl budget.
 
@@ -49,14 +49,14 @@ The interior decor revision brings the scene to **97,676** checker-counted verti
 - [x] A2. Closed annular roof, columns, inclined nonuniformly scaled rafters, open pitch view, and entrance canopy hinge. Roof checkpoint 17,424 vertices. Aerial and interior views inspected. The canopy uses explicit T(p) Rₓ(12°) T(-p), with p = (0, 4.8, 37.6) in stadium coordinates.
 - [x] A3. Two distinct tiers using closed handmade tread wedges, 520 composite seats, aisles with stairs and handrails, and section/row/seat transforms. Seating checkpoint 36,516 vertices. Interior capture inspected. CPU checks verified matched directed edges on the tread wedges and reconstructed all seat positions.
 - [x] A4 stage. Full plot ground, plaza and path reservations, planting beds, trees, lamps, benches, bollards, and the street-visible football monument. Landscaping checkpoint 44,460 vertices. Aerial, street and monument views inspected. The monument has five separately drawn pedestal/trim pieces plus a black-pentagon and white-hexagon ball, and exceeds 4 m. Lamps, benches, trees, and bollards each have at least five placed instances.
-- [x] Integrated Amirabbas stage. CityLab build, lint, and check passed in the isolated build directory. Final check 44,652 scene vertices, zero checker failures or warnings. The CPU walk used CityLab collision against the current zone and reached the stadium interior, player tunnel, and all three auxiliary sites. It also traversed both reserved sideline and goal boundaries and reached the upper stair landing at y = 4.50 m. The facilities are currently pads.
+- [x] Integrated stadium stage. CityLab build, lint, and check passed in the isolated build directory. Final check 44,652 scene vertices, zero checker failures or warnings. The CPU walk used CityLab collision against the current zone and reached the stadium interior, player tunnel, and all three auxiliary sites. It also traversed both reserved sideline and goal boundaries and reached the upper stair landing at y = 4.50 m. The facilities were pads at that checkpoint and have since been replaced with exterior models.
 - [x] Interior revision. Red molded seats with grouped white accents, increased roof coverage, and curved FC BAYERN and MIA SAN MIA wall banners. The 64-segment opening leaves about 2.31 m at the pitch corner and 0.77 m at the sideline runoff corner in plan view. CityLab check and lint passed at 46,734 scene vertices. Visual reference is the [official Allianz Arena interior gallery](https://allianz-arena.com/de/galleries/2018/bauarbeiten-sommer-2018_3).
 - [x] M1 pitch. Striped grass, touchlines and goal lines, center line/circle/spot, penalty and goal areas, penalty spots and arcs, corner arcs, and two mirrored goals with fixed grid nets. The goal post center spacing is 5.8 m and rear depth is 2.4 m. Check and lint passed at 48,850 scene vertices. Inspected the close-up goal and overview.
 - [x] Night lighting. Red and white facade cushions gain emission as CityLab daylight fades. One roof-mounted spotlight (GL_LIGHT1) illuminates the pitch and goals only. Day and night captures inspected. Official check and lint passed at 48,958 vertices, with zero extra lights by day and one at night.
 - [x] Scoreboard and banner lighting. The static display reads BAYERN 8-2 BARCELONA with a full-time match clock at 90:00. Each banner has three wall-mounted fixtures. GL_LIGHT2 and GL_LIGHT3 are scoped to the banner draw, and GL_LIGHT1 still illuminates the pitch. Night captures inspected. Check and lint passed at 51,100 vertices.
 - [ ] M1 equipment. Dugouts and flags.
 - [ ] M2. Spectator selection, seated models and static banners.
-- [ ] M3. Player facilities, dressing rooms, finished tunnel and locker-door pivot.
-- [ ] M4. Ticket office and fan shop with accessible frontages and eight or more components each.
+- [x] M3 exterior. Player facility now has a local-frame building, service annex, public door pivot, windows, canopy and collision volume. Dressing-room furniture remains a Phase 2 interior task.
+- [x] M4 exterior. Ticket office and fan shop each have a local-frame building, public front door, windows, entrance canopy, saw-tooth handmade roof and collision volume. Their frontages align with the public paths.
 - [ ] Verify complete plot coverage, all four structures, goal and tunnel geometry, final access and collider count, root-transform demonstration, and final visual/rubric evidence after integration.
 - [ ] Complete the README report and images, including student IDs, matrix and vertex experiments, contributions and AI use. Pack and submit after final verification.

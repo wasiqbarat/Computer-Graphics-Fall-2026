@@ -38,6 +38,7 @@ public:
         interior_ = makeStadiumInterior(layout_);
         bowl_ = makeSeatingBowl(layout_, ctx);
         grounds_ = makeGrounds(layout_, ctx);
+        addFacilityColliders(layout_, ctx);
         floodlight_ = {0.0f, layout_.roofHeight - 3.0f, layout_.innerSize.y * 0.45f};
     }
 

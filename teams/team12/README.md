@@ -1,26 +1,210 @@
-# team12 · Football Stadium
+# گزارش فاز ۱ — ورزشگاه فوتبال
 
-Amirabbas and Mahan are building an Allianz Arena-inspired stadium on CityLab's double plot SP-1 + SP-2 (160 × 100 m).
+## ۱. اعضا، موضوع و ایده
 
-## Setup
+| مورد | مقدار |
+| --- | --- |
+| دانشجو | Wasiq Barat |
+| شمارهٔ دانشجویی | 9931116 |
+| اعضای تیم | پروژهٔ انفرادی |
+| شناسهٔ پالت | `team12` |
+| موضوع | ورزشگاه فوتبال با الهام از Allianz Arena |
 
-Install Visual Studio Community with Desktop development with C++, the Windows SDK and CMake tools, and Python 3.8 or newer. From the repository root, run:
+ایدهٔ پالت، یک مجموعهٔ کامل ورزشگاهی است: ساختمان بیضی‌شکل ورزشگاه در
+بخش مرکزی قرار دارد؛ زمین، جایگاه، سقف و نمای بیرونی هویت اصلی آن را
+می‌سازند. مسیر ورودی از دروازه به ورودی ورزشگاه می‌رسد و یک محور شرقی به
+ساختمان بازیکنان، باجهٔ بلیت و فروشگاه هواداران وصل می‌شود. مجسمهٔ فوتبال
+کنار ورودی، شیء شاخصی است که موضوع پالت را از خیابان معرفی می‌کند.
+
+## ۲. نقشهٔ بالا و تصویرها
+
+نقشهٔ مفهومی زیر نام سازه‌ها و مسیرهای اصلی را نشان می‌دهد. جهت `+z` سمت
+خیابان و دروازه است.
+
+```text
+                         +z / خیابان
+       ┌──────────────────── دروازه ────────────────────┐
+       │                 مجسمهٔ فوتبال                    │
+       │                       │                           │
+       │              میدان و مسیر ورودی                  │
+       │                       │         فروشگاه هواداران │
+       │          ┌──── ورزشگاه فوتبال ────┐      │       │
+       │          │  سقف، جایگاه و زمین    │      │       │
+       │          └────────────────────────┘  باجهٔ بلیت │
+       │                                مسیر شرقی   │     │
+       │                           ساختمان بازیکنان │     │
+       └─────────────────────────────────────────────────┘
+                         -z / پشت پالت
+```
+
+![alt text](assets/image.png)
+
+
+## ۳. جدول حداقل‌های فاز ۱
+
+| بخش مشخصات پروژه | مقدار در این پالت | فایل و تابع پیاده‌ساز |
+| --- | --- | --- |
+| زمین و مسیرها | کل پالت با چمن، باغچه، میدان، مسیر ورودی، مسیر شرقی و مسیر ساختمان‌ها پوشانده شده است. | `src/Landscape.cpp`, lines 134-201؛ `makeGrounds` و `drawLandscape` |
+| سه سازهٔ اصلی | ورزشگاه، ساختمان بازیکنان، باجهٔ بلیت و فروشگاه هواداران. ساختمان‌های جانبی هر کدام بیش از ۸ جزء رسم‌شده دارند. | `src/Architecture.cpp`, lines 49-128؛ `src/Facilities.cpp`, lines 52-126 |
+| شیء شاخص | مجسمهٔ فوتبال شامل پایهٔ چندلایه و توپ دست‌ساز، با ارتفاع بیش از ۴ متر. | `src/Landscape.cpp`, lines 34-88؛ `buildFootball` و `drawMonument` |
+| انتقال، دوران و مقیاس | انتقال و دوران قاب ورزشگاه؛ دوران و مقیاس نمونه‌های فضای سبز؛ تیرهای سقف با مقیاس غیریکنواخت و دوران حول محور `x`. | `src/MyZone.cpp`, lines 49-52؛ `src/Landscape.cpp`, lines 122-131؛ `src/Roof.cpp`, lines 304-313 |
+| دوران حول نقطه | سایه‌بان ورودی حول لولای خود و درهای ساختمان‌ها حول لبهٔ چپشان می‌چرخند. | `src/Roof.cpp`, lines 316-324؛ `src/Facilities.cpp`, lines 36-45 |
+| استفادهٔ مجدد | درخت، چراغ، نیمکت، بولارد و صندلی هر کدام با یک تابع محلی و چندین نمونه رسم شده‌اند. | `src/Landscape.cpp`, lines 90-131 و 134-182؛ `src/SeatingBowl.cpp`, lines 78-101 و 241-258 |
+| شکل دست‌ساز | پله/سکوی بسته، پنل‌های توپ فوتبال، و سقف دندانه‌ای ساختمان‌های تجاری. | `src/Geometry.cpp`, lines 24-50؛ `src/Landscape.cpp`, lines 20-70؛ `src/Facilities.cpp`, lines 12-34 |
+| سلسله‌مراتب | ورزشگاه → سکشن جایگاه → ردیف → صندلی؛ تعداد برگ‌ها صدها صندلی است. | `src/SeatingBowl.cpp`, lines 204-262 |
+| سازگاری با شهر | ابعاد از `ctx.plot()` گرفته می‌شود، colliderها در `init()` ثبت می‌شوند و `draw()` فقط رسم می‌کند. | `src/StadiumLayout.cpp`, lines 11-103؛ `src/MyZone.cpp`, lines 33-64 |
+
+## ۴. ریاضی در کد (Math in Code)
+
+### ۴.۱. قاب اصلی ورزشگاه
+
+قاب ورزشگاه در `src/MyZone.cpp`, lines 49-52 ساخته می‌شود. اگر مختصات
+محلی یک رأس را `v_local` بنامیم، ماتریس آن چنین است:
+
+\[
+v_{plot} = T(c_x,c_y,c_z)\;R_y(\theta)\;v_{local}
+\]
+
+- `T(c)` ورزشگاه را از مبدأ محلی به `layout_.stadiumCenter` می‌برد.
+- `R_y(θ)` جهت ورزشگاه را تعیین می‌کند.
+- هر جزء داخلی، مانند سقف، جایگاه و زمین، بعد از این دو تبدیل رسم می‌شود؛
+  پس همگی با تغییر این قاب، با هم جابه‌جا می‌شوند.
+
+در نسخهٔ فعلی `θ = 0` است، اما وجود این تبدیل باعث می‌شود بتوان جهت کل
+ورزشگاه را بدون تغییر هندسهٔ داخلی عوض کرد.
+
+### ۴.۲. دوران در حول لولا
+
+برای در ساختمان، نقطهٔ لولا را `p` و زاویه را `α` می‌گیریم. کد در
+`src/Facilities.cpp`, lines 36-45 این دنباله را دارد:
+
+\[
+M_{door}=T(b)\;T(p)\;R_y(\alpha)\;T(-p)
+\]
+
+`b` مکان ساختمان در پالت است. از راست به چپ روی رأس عمل می‌کنیم:
+
+1. `T(-p)` لولا را به مبدأ می‌آورد.
+2. `R_y(α)` در را حول محور عمودیِ گذرنده از مبدأ می‌چرخاند.
+3. `T(p)` لولا را به مکان محلی اولیه برمی‌گرداند.
+4. `T(b)` کل در را به مکان ساختمان در پالت منتقل می‌کند.
+
+به همین دلیل، برخلاف چرخش ساده حول مرکز در، لبهٔ چپ در ثابت می‌ماند. همین
+الگو برای سایه‌بان ورودی نیز در `src/Roof.cpp`, lines 316-324 با دوران حول
+محور `x` استفاده شده است.
+
+### ۴.۳. مقیاس غیریکنواخت
+
+برای تیر سقف، در `src/Roof.cpp`, lines 307-313، تبدیل به‌صورت زیر است:
+
+\[
+M_{beam}=T(q)\;R_y(yaw)\;R_x(pitch)\;S(0.30,0.34,length)
+\]
+
+سه مؤلفهٔ مقیاس برابر نیستند؛ تیر در دو جهت مقطع نازک و در جهت طول بلند
+می‌شود. مقیاس در برگ درخت تبدیل اعمال می‌شود، نه در قاب کل ورزشگاه؛ بنابراین
+دوران فرزندانِ دیگر را خراب نمی‌کند.
+
+## ۵. محاسبهٔ دستی یک رأس
+
+برای محاسبهٔ ساده و قابل بررسی، رأس لولای در ساختمان بازیکنان را انتخاب
+می‌کنیم. ساختمان بازیکنان در `src/StadiumLayout.cpp`, line 50 در موقعیت
+
+\[
+b=(59,0.02,-23)
+\]
+
+قرار دارد. در `src/Facilities.cpp`, lines 36-43، عرض در `2.05` متر است و
+عمق ساختمان `18` متر است. بنابراین رأس روی لولا در دستگاه محلی ساختمان:
+
+\[
+p=(-2.05/2,0,18/2+0.055)=(-1.025,0,9.055)
+\]
+
+است. چون این رأس دقیقاً روی محور لولاست، دوران حول لولا آن را تغییر نمی‌دهد:
+
+\[
+T(p)R_y(-28^\circ)T(-p)p=p
+\]
+
+اکنون انتقال ساختمان را اعمال می‌کنیم:
+
+\[
+v_{plot}=T(59,0.02,-23)p
+= (59-1.025,0.02+0,-23+9.055)
+= (57.975,0.02,-13.945).
+\]
+
+برای تکمیل مدرک تصویری، یک کرهٔ کوچک موقت با مرکز `(57.975, 0.02,
+-13.945)` رسم کنید، تصویر `F12` بگیرید و آن را در
+`report/vertex-check.png` ذخیره کنید. پس از گرفتن تصویر، کرهٔ راهنما را
+حذف یا کامنت کنید تا جزء اضافیِ دائمی در صحنه نماند.
+
+## ۶. آزمایش ترتیب تبدیل‌ها
+
+آزمایش پیشنهادی مربوط به در است. نسخهٔ درست در کد چنین است:
+
+```cpp
+glTranslatef(hinge.x, hinge.y, hinge.z);       // T(p)
+glRotatef(openingDegrees, 0, 1, 0);            // R
+glTranslatef(-hinge.x, -hinge.y, -hinge.z);    // T(-p)
+```
+
+اگر فقط جای `T(p)` و `R` عوض شود، ماتریس دیگر دوران حول لولا نیست؛ دوران
+حول مبدأ قاب فعلی اتفاق می‌افتد و سپس در انتقال می‌یابد. در نتیجه، لولا
+روی جای خود نمی‌ماند و در روی یک کمان بزرگ جابه‌جا می‌شود. برای گزارش نهایی:
+
+1. از نسخهٔ صحیح تصویر `report/door-correct.png` بگیرید.
+2. به‌طور موقت ترتیب دو دستور را عوض کنید و تصویر
+   `report/door-wrong-order.png` بگیرید.
+3. کد صحیح را فوراً برگردانید؛ نسخهٔ جابه‌جا شده نباید در نسخهٔ تحویلی بماند.
+
+## ۷. درخت دستگاه‌های مختصات جایگاه
+
+درخت جایگاه در `src/SeatingBowl.cpp`, lines 236-262 پیاده‌سازی شده است:
+
+```text
+Plot frame
+└── Stadium frame: T(stadiumCenter) R_y(stadiumYaw)
+    └── Section frame: T(section.origin)
+        └── Row frame: T(row.origin)
+            └── Seat frame: T(seat.position) R_y(seat.yawDegrees)
+                └── seat vertices
+```
+
+`ScopedMatrix` در هر سطح یک `glPushMatrix` و در پایان همان سطح یک
+`glPopMatrix` اجرا می‌کند. بنابراین تبدیل سکشن به سکشن بعدی نشت نمی‌کند.
+در سطح آخر، هر ردیف ده‌ها صندلی و در کل صدها صندلی دارد؛ پس شرط حداقل ۱۲
+جزء در سطح آخر برقرار است.
+
+## ۸. نحوهٔ اجرا و تولید تصویر
+
+از ریشهٔ مخزن اجرا کنید:
 
 ```powershell
 python tools/citylab.py doctor
 python tools/citylab.py run team12
 python tools/citylab.py lint team12
 python tools/citylab.py check team12
+python tools/citylab.py pack team12 --phase 1
 ```
 
-If PowerShell cannot resolve `python`, use `py`, `python3`, or the full path to your installed Python. With uv, use `uv python list --only-installed` to locate the executable. The [root setup guide](../../README.md#setup-method-1-visual-studio-windows-recommended) covers fresh installations.
+در برنامه با `F12` تصویر بگیرید. دستور `check` نیز تصویرهای بررسی را در
+`build/check/` می‌سازد؛ نسخه‌های انتخاب‌شده را در `teams/team12/report/`
+کپی کنید و نام‌ها را مطابق بخش ۲ این گزارش بگذارید.
 
-The checker writes a JSON report and four screenshots under `build/check/`. Fill in student IDs and GitHub handles in `team.json` when available.
 
-## Phase 1
+### سهم اعضا
 
-The stadium shell, roof, seating and grounds are implemented. The final design still needs the player facilities and dressing rooms, ticket office and fan shop. Each of the four main structures requires at least eight separately drawn components. The [architecture note](ARCHITECTURE.md) records the shared dimensions, ownership and measured checkpoints.
+به دلیل تاخیر در اخذدرس و ثبت نام در این ترم، این پروژه تک نفره پیاده سازی گردیده است.
 
-## Sources and licences
+### منابع بیرونی
 
-The project uses CityLab's generated template and SDK. Allianz Arena, Munich is the architectural reference. No external art assets are used. Codex assisted with the bootstrap, Amirabbas-stage geometry, and validation.
+- CityLab SDK و قالب اولیهٔ درس.
+- Allianz Arena, Munich، به‌عنوان مرجع معماری و رنگ‌بندی؛ هیچ مدل، تکسچر یا
+  فایل OBJ/FBX خارجی در پروژه استفاده نشده است.
+- مستند مشخصات پروژه: `Project_Phase1_BuildThePlot.md`.
+
+### استفاده از هوش مصنوعی
+
+در پیاده سازی از ابزار کدنویسی Codex استفاده گردیده است. 
